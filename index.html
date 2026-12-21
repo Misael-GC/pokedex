@@ -108,6 +108,8 @@
               <span id="sprite-counter" class="specimen-sprite-index">1 / 1</span>
             </div>
             <img id="poke-img" src="" width="220" height="220" alt="Ilustración oficial del Pokémon">
+            <div id="specimen-3d-host" class="specimen-3d-host" hidden></div>
+            <span id="stage-3d-hint" class="stage-3d-hint" hidden>Arrastra para girar</span>
           </div>
 
           <div class="sprite-controls">
@@ -125,6 +127,9 @@
               <button type="button" id="shiny-toggle" class="btn" onclick="toggleShinyView()" aria-pressed="false" aria-label="Alternar versión variocolor (Shiny)">
                 <span aria-hidden="true" id="shiny-glyph">◇</span>
                 Shiny
+              </button>
+              <button type="button" id="btn-3d-toggle" class="btn" onclick="toggleSpecimen3D()" aria-pressed="false" aria-label="Alternar visor 3D interactivo">
+                Vista 3D
               </button>
             </div>
 
@@ -518,6 +523,7 @@
   </dialog>
 
   <script src="./src/ui.js"></script>
+  <script src="./src/scene3d.js"></script>
   <script src="./src/index.js"></script>
 </body>
 </html>

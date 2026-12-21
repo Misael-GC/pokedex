@@ -1,5 +1,5 @@
-const APP_CACHE = 'pokedex-app-v2';
-const DATA_CACHE = 'pokedex-data-v2';
+const APP_CACHE = 'pokedex-app-v3';
+const DATA_CACHE = 'pokedex-data-v3';
 
 const CORE_ASSETS = [
   './',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './arena.html',
   './style.css',
   './src/ui.js',
+  './src/scene3d.js',
   './src/index.js',
   './src/arena.js',
   './manifest.webmanifest',
@@ -40,7 +41,8 @@ self.addEventListener('fetch', (event) => {
   // PokéAPI & sprite images: cache-first with background refresh
   if (
     url.hostname === 'pokeapi.co' ||
-    url.hostname === 'raw.githubusercontent.com'
+    url.hostname === 'raw.githubusercontent.com' ||
+    url.hostname === 'cdn.jsdelivr.net'
   ) {
     event.respondWith(
       caches.open(DATA_CACHE).then((cache) =>

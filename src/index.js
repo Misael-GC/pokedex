@@ -19,6 +19,7 @@ let comparedPokemon = null;
 let normalSprites = [];
 let shinySprites = [];
 let isShinyMode = false;
+let is3DMode = false;
 let currentSprite = 0;
 let activePokemonRequestId = 0;
 
@@ -71,9 +72,67 @@ const renderActiveSprite = () => {
     return;
   }
   if (currentSprite >= list.length) currentSprite = 0;
-  pokeImg.src = list[currentSprite];
+  const activeUrl = list[currentSprite];
+  pokeImg.src = activeUrl;
   if (counter) {
     counter.textContent = `${currentSprite + 1} / ${list.length}`;
+  }
+  if (is3DMode && window.Pokedex3D) {
+    const primaryType = currentPokemon?.types?.[0]?.type?.name || 'normal';
+    window.Pokedex3D.updateSpecimen(activeUrl, primaryType);
+  }
+};
+
+const toggleSpecimen3D = async () => {
+  const btn = document.getElementById('btn-3d-toggle');
+  const host = document.getElementById('specimen-3d-host');
+  const hint = document.getElementById('stage-3d-hint');
+  if (!btn || !host || !window.Pokedex3D) return;
+
+  window.playSound('click');
+
+  if (is3DMode) {
+    is3DMode = false;
+    window.Pokedex3D.hideSpecimen();
+    host.hidden = true;
+    if (hint) hint.hidden = true;
+    pokeImg.hidden = false;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Vista 3D';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Cargando 3D…';
+  host.hidden = false;
+  pokeImg.hidden = true;
+
+  const list = getActiveSprites();
+  const activeUrl = list[currentSprite] || pokeImg.src;
+  const primaryType = currentPokemon?.types?.[0]?.type?.name || 'normal';
+
+  try {
+    const ok = await window.Pokedex3D.showSpecimen(host, activeUrl, primaryType);
+    if (!ok) {
+      host.hidden = true;
+      pokeImg.hidden = false;
+      window.openAppDialog('Visor 3D no disponible', 'Tu navegador no soporta WebGL en este momento. Seguimos mostrando la vista 2D.');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = 'Vista 3D';
+    } else {
+      is3DMode = true;
+      if (hint) hint.hidden = false;
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = 'Vista 2D';
+    }
+  } catch {
+    host.hidden = true;
+    pokeImg.hidden = false;
+    window.openAppDialog('No se pudo cargar Three.js', 'Revisa tu conexión para descargar el visor 3D.');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Vista 3D';
+  } finally {
+    btn.disabled = false;
   }
 };
 
@@ -123,7 +182,10 @@ const syncSpecimenActionButtons = () => {
 const handleToggleCaught = () => {
   if (!currentPokemon) return;
   window.playSound('click');
-  window.togglePokemonCaught(currentPokemon.id);
+  const caught = window.togglePokemonCaught(currentPokemon.id);
+  if (caught && is3DMode && window.Pokedex3D) {
+    window.Pokedex3D.pulsePokeball();
+  }
   syncSpecimenActionButtons();
   if (filterCaughtOnly) {
     currentOffset = 0;

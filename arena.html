@@ -153,6 +153,17 @@
 
       <!-- Battle Phase -->
       <section id="battle-phase" class="battle-arena-board" hidden aria-label="Tablero de combate 3v3">
+        <!-- HD-2D Three.js Stadium -->
+        <article id="arena-stadium-panel" class="surface-panel arena-stadium-panel">
+          <div class="section-heading">
+            <span>Estadio 3D</span>
+            <button type="button" id="btn-arena-3d-toggle" class="btn" onclick="toggleArena3DMode()" aria-pressed="true">
+              Cambiar a vista 2D
+            </button>
+          </div>
+          <div id="arena-3d-host" class="arena-stadium-host"></div>
+        </article>
+
         <div class="diagnostics-row">
           <!-- Player Active Fighter -->
           <article class="surface-panel team-panel active-team-a">
@@ -249,6 +260,7 @@
   </dialog>
 
   <script src="./src/ui.js"></script>
+  <script src="./src/scene3d.js"></script>
   <script src="./src/arena.js"></script>
 </body>
 </html>

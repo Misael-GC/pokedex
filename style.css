@@ -114,6 +114,10 @@ img {
   max-width: 100%;
 }
 
+[hidden] {
+  display: none;
+}
+
 button,
 input,
 select {
@@ -590,6 +594,73 @@ body.hud-active {
   color: var(--text-muted);
 }
 
+/* ==========================================================================
+   THREE.JS HD-2D SPECIMEN & ARENA STADIUM CONTAINERS
+   ========================================================================== */
+
+.specimen-3d-host {
+  width: 100%;
+  height: 240px;
+  position: relative;
+}
+
+.specimen-3d-host[hidden],
+.arena-stadium-panel[hidden] {
+  display: none;
+}
+
+.stage-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.stage-3d-hint {
+  position: absolute;
+  bottom: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.stage-3d-hint[hidden] {
+  display: none;
+}
+
+.arena-stadium-host {
+  width: 100%;
+  height: 272px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Compact 2D fighter cards when 3D stadium is active so the 3D arena leads */
+.battle-arena-board.is-3d-active .arena-stage {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .arena-stadium-host {
+    height: 224px;
+  }
+}
+
 .icon-control {
   display: inline-flex;
   align-items: center;
@@ -837,12 +908,14 @@ body.hud-active {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .sprite-nav-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 

@@ -12,6 +12,7 @@ let battleState = {
   isProcessing: false,
   finished: false
 };
+let isArena3DEnabled = true;
 
 const fetchData = (url) => window.fetchCachedJSON(url);
 const formatName = (raw) => window.formatPokemonDisplayName(raw);
@@ -318,6 +319,7 @@ const initializeArenaFight = () => {
   if (log) log.innerHTML = '<p class="log-entry system-msg">Iniciando combate 3v3…</p>';
 
   renderReservePills();
+  mountArenaStadiumIfEnabled();
 
   syncActiveFightersUI()
     .then(() => {
@@ -375,7 +377,53 @@ const renderReservePills = () => {
   renderChips(squadB, battleState.activeB, reserveB);
 };
 
-const syncActiveFightersUI = () => {
+const mountArenaStadiumIfEnabled = async () => {
+  const board = document.getElementById('battle-phase');
+  const panel = document.getElementById('arena-stadium-panel');
+  const host = document.getElementById('arena-3d-host');
+  const btn = document.getElementById('btn-arena-3d-toggle');
+  const memberA = getActiveFighter('A');
+  const memberB = getActiveFighter('B');
+
+  if (!board || !panel || !host || !window.Pokedex3D || !memberA || !memberB) return;
+
+  if (!isArena3DEnabled || !window.Pokedex3D.isWebGLAvailable()) {
+    board.classList.remove('is-3d-active');
+    host.hidden = true;
+    window.Pokedex3D.hideArena();
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = 'Activar estadio 3D';
+    }
+    return;
+  }
+
+  host.hidden = false;
+  try {
+    const ok = await window.Pokedex3D.showArena(host, memberA.sprite, memberB.sprite);
+    if (ok) {
+      board.classList.add('is-3d-active');
+      if (btn) {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = 'Cambiar a vista 2D';
+      }
+    } else {
+      board.classList.remove('is-3d-active');
+      host.hidden = true;
+    }
+  } catch {
+    board.classList.remove('is-3d-active');
+    host.hidden = true;
+  }
+};
+
+const toggleArena3DMode = () => {
+  window.playSound('click');
+  isArena3DEnabled = !isArena3DEnabled;
+  mountArenaStadiumIfEnabled();
+};
+
+const syncActiveFightersUI = (skip3DSpriteSync = false) => {
   const memberA = getActiveFighter('A');
   const memberB = getActiveFighter('B');
   if (!memberA || !memberB) return Promise.resolve();
@@ -396,6 +444,9 @@ const syncActiveFightersUI = () => {
   updateHPBar('B');
 
   renderReservePills();
+  if (!skip3DSpriteSync && isArena3DEnabled && window.Pokedex3D) {
+    window.Pokedex3D.updateArenaFighters(memberA.sprite, memberB.sprite);
+  }
   return Promise.all([ensureMovesLoaded(memberA), ensureMovesLoaded(memberB)]);
 };
 
@@ -456,7 +507,10 @@ const switchPlayerPokemon = (targetIdx) => {
   battleState.activeA = targetIdx;
   appendArenaLog(`Retiras a ${prevName} y envías a ${formatName(target.name)}.`, true);
 
-  syncActiveFightersUI().then(() => {
+  if (isArena3DEnabled && window.Pokedex3D) {
+    window.Pokedex3D.triggerArenaSwitch('A', target.sprite);
+  }
+  syncActiveFightersUI(true).then(() => {
     setTimeout(() => {
       battleState.isProcessing = false;
       battleState.turn = 'cpu';
@@ -509,6 +563,9 @@ const executeAttack = (attackerSide, move) => {
   window.playSound('click');
 
   const mult = window.getTypeMultiplier(move.type, defender.types);
+  if (isArena3DEnabled && window.Pokedex3D) {
+    window.Pokedex3D.triggerArenaAttack(attackerSide, move.type, mult);
+  }
 
   if (mult === 0) {
     appendArenaLog(
@@ -542,6 +599,9 @@ const executeAttack = (attackerSide, move) => {
 
   if (defender.hpCur <= 0) {
     window.playSound('faint');
+    if (isArena3DEnabled && window.Pokedex3D) {
+      window.Pokedex3D.triggerArenaFaint(defenderTeam);
+    }
     appendArenaLog(`${formatName(defender.name)} se debilitó.`, true);
     setTimeout(() => handleSquadRelevo(defenderTeam), 850);
     return;
@@ -605,7 +665,10 @@ const handleSquadRelevo = (team) => {
   if (team === 'A') {
     battleState.activeA = nextAliveIdx;
     appendArenaLog(`Entra ${formatName(squadA[nextAliveIdx].name)} a tu lado del campo.`, true);
-    syncActiveFightersUI().then(() => {
+    if (isArena3DEnabled && window.Pokedex3D) {
+      window.Pokedex3D.triggerArenaSwitch('A', squadA[nextAliveIdx].sprite);
+    }
+    syncActiveFightersUI(true).then(() => {
       battleState.isProcessing = false;
       battleState.turn = 'player';
       renderPlayerAttackControls();
@@ -613,7 +676,10 @@ const handleSquadRelevo = (team) => {
   } else {
     battleState.activeB = nextAliveIdx;
     appendArenaLog(`El rival envía a ${formatName(squadB[nextAliveIdx].name)}.`, true);
-    syncActiveFightersUI().then(() => {
+    if (isArena3DEnabled && window.Pokedex3D) {
+      window.Pokedex3D.triggerArenaSwitch('B', squadB[nextAliveIdx].sprite);
+    }
+    syncActiveFightersUI(true).then(() => {
       battleState.isProcessing = false;
       battleState.turn = 'player';
       renderPlayerAttackControls();
@@ -650,6 +716,7 @@ const endBattleSimulation = (playerWon) => {
 const resetArenaToSelection = () => {
   window.playSound('click');
   battleState.finished = true;
+  if (window.Pokedex3D) window.Pokedex3D.hideArena();
   renderTacticalSwitchBar(false);
   const selectionEl = document.getElementById('selection-phase');
   const battleEl = document.getElementById('battle-phase');
