@@ -6,555 +6,672 @@ let squadA = []; // Player
 let squadB = []; // CPU
 
 let battleState = {
-    activeA: 0,
-    activeB: 0,
-    pokemonA: null, // Detailed combat stats
-    pokemonB: null,
-    turn: '', // 'player' or 'cpu'
-    isProcessing: false
+  activeA: 0,
+  activeB: 0,
+  turn: '',
+  isProcessing: false,
+  finished: false
 };
 
-// Synth sounds
-const playSound = (type) => {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+const fetchData = (url) => window.fetchCachedJSON(url);
+const formatName = (raw) => window.formatPokemonDisplayName(raw);
 
-        const now = ctx.currentTime;
-        if (type === 'click') {
-            osc.frequency.setValueAtTime(750, now);
-            osc.frequency.exponentialRampToValueAtTime(1100, now + 0.07);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-            osc.start(now);
-            osc.stop(now + 0.07);
-        } else if (type === 'scan') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(450, now);
-            osc.frequency.exponentialRampToValueAtTime(1400, now + 0.2);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-            osc.start(now);
-            osc.stop(now + 0.2);
-        } else if (type === 'error') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(130, now);
-            osc.frequency.linearRampToValueAtTime(80, now + 0.15);
-            gain.gain.setValueAtTime(0.15, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-            osc.start(now);
-            osc.stop(now + 0.15);
-        } else if (type === 'faint') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.linearRampToValueAtTime(50, now + 0.4);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-            osc.start(now);
-            osc.stop(now + 0.4);
-        } else if (type === 'win') {
-            osc.frequency.setValueAtTime(523.25, now); // C5
-            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-            osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-            osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
-            gain.gain.setValueAtTime(0.15, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-            osc.start(now);
-            osc.stop(now + 0.5);
-        }
-    } catch (e) {
-        console.log("AudioContext blocked or unsupported.");
-    }
+const buildSquadMember = (data) => {
+  const getStat = (key) => data.stats.find((s) => s.stat.name === key)?.base_stat ?? 50;
+  const hpMax = getStat('hp') * 2;
+  return {
+    id: data.id,
+    name: data.name,
+    sprite:
+      data.sprites.other['official-artwork'].front_default ||
+      data.sprites.front_default ||
+      './img/pokebola.png',
+    types: data.types.map((t) => t.type.name),
+    stats: data.stats,
+    rawMoves: data.moves,
+    moves: [],
+    movesLoaded: false,
+    hpMax,
+    hpCur: hpMax,
+    attack: getStat('attack'),
+    defense: getStat('defense'),
+    spAttack: getStat('special-attack'),
+    spDefense: getStat('special-defense'),
+    speed: getStat('speed')
+  };
 };
 
-const fetchData = (API) => {
-    return fetch(API)
-        .then(res => {
-            if (!res.ok) throw new Error('Response error');
-            return res.json();
-        });
+const setHealthBar = (el, ratio) => {
+  if (!el) return;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  el.style.transform = `scaleX(${clamped})`;
+  el.classList.remove('hp-color', 'hp-warning', 'hp-danger');
+  if (clamped <= 0.25) el.classList.add('hp-danger');
+  else if (clamped <= 0.55) el.classList.add('hp-warning');
+  else el.classList.add('hp-color');
 };
 
-// Cyber Modal System
 const showCyberModal = (title, message) => {
-    const modal = document.getElementById('cyber-modal');
-    const titleEl = document.getElementById('cyber-modal-title');
-    const msgEl = document.getElementById('modal-message-cyber');
-    if (modal && titleEl && msgEl) {
-        titleEl.textContent = title;
-        msgEl.textContent = message;
-        modal.classList.add('active');
-        playSound('error');
-    }
+  window.playSound('error');
+  window.openAppDialog(title, message);
 };
 
-window.closeCyberModal = () => {
-    const modal = document.getElementById('cyber-modal');
-    if (modal) {
-        modal.classList.remove('active');
-        playSound('click');
-    }
+const syncPlayerTeamStorage = () => {
+  window.saveArenaTeam(squadA);
 };
 
-// Add Member
+// Add squad member
 const addSquadMember = (e, team) => {
-    if (e) e.preventDefault();
-    const form = document.getElementById(`add-member-${team.toLowerCase()}`);
-    const input = form.querySelector('input[name="pokemon"]');
-    const query = input.value.trim().toLowerCase();
+  if (e) e.preventDefault();
+  const form = document.getElementById(`add-member-${team.toLowerCase()}`);
+  const input = form.querySelector('input[name="pokemon"]');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const query = window.parsePokemonQuery(input.value);
 
-    if (!query) return;
+  if (!query) {
+    input.focus();
+    return;
+  }
 
-    const squad = team === 'A' ? squadA : squadB;
-    if (squad.length >= 3) {
-        showCyberModal('ALERTA SQUAD', 'El escuadrón ya está al límite (máximo 3 Pokémon).');
-        return;
-    }
+  const squad = team === 'A' ? squadA : squadB;
+  if (squad.length >= 3) {
+    showCyberModal('Equipo completo', 'Cada equipo admite un máximo de 3 Pokémon. Quita uno antes de añadir otro.');
+    return;
+  }
 
-    fetchData(`${pokemon_API}/${query}`)
-        .then(data => {
-            playSound('click');
-            squad.push({
-                id: data.id,
-                name: data.name,
-                sprite: data.sprites.front_default || data.sprites.other["official-artwork"].front_default,
-                types: data.types,
-                stats: data.stats,
-                moves: data.moves
-            });
-            input.value = '';
-            renderSquadPreviews();
-            checkStartButton();
-        })
-        .catch(() => {
-            playSound('error');
-            showCyberModal('ERROR DE ESCANEO', 'Pokémon no encontrado en la base de datos de PokeAPI.');
-        });
+  if (submitBtn) submitBtn.disabled = true;
+
+  fetchData(`${pokemon_API}/${encodeURIComponent(query)}`)
+    .then((data) => {
+      window.playSound('click');
+      squad.push(buildSquadMember(data));
+      input.value = '';
+      if (team === 'A') syncPlayerTeamStorage();
+      renderSquadPreviews();
+      checkStartButton();
+    })
+    .catch(() => {
+      showCyberModal(
+        'Pokémon no encontrado',
+        `No encontramos «${query}» en PokéAPI. Intenta con una sugerencia del autocompletado o un número del 1 al 1025.`
+      );
+    })
+    .finally(() => {
+      if (submitBtn) submitBtn.disabled = false;
+      input.focus();
+    });
 };
 
-// Autogenerate Squad B
-const autoGenerateOpponents = () => {
-    playSound('scan');
-    squadB = [];
+const generateRandomTeamFor = (team, buttonId, idleLabel) => {
+  const btn = document.getElementById(buttonId);
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Generando…';
+  }
+
+  window.playSound('scan');
+  const existing = team === 'A' ? squadA : squadB;
+  // If user already chose 1 or 2 Pokémon, complete the remaining slots; if 0 or 3, roll a fresh team of 3
+  const keepExisting = team === 'A' && existing.length > 0 && existing.length < 3;
+  const kept = keepExisting ? existing.slice() : [];
+  const needed = 3 - kept.length;
+
+  if (!keepExisting) {
+    if (team === 'A') squadA = [];
+    else squadB = [];
     renderSquadPreviews();
     checkStartButton();
+  }
 
-    const fetchPromises = Array.from({ length: 3 }, () => {
-        const randomId = Math.floor(Math.random() * 898) + 1; // Gen 1-8 random range
-        return fetchData(`${pokemon_API}/${randomId}`);
+  const usedIds = new Set(kept.map((p) => p.id));
+  const ids = [];
+  while (ids.length < needed) {
+    const id = Math.floor(Math.random() * 898) + 1;
+    if (!usedIds.has(id)) {
+      usedIds.add(id);
+      ids.push(id);
+    }
+  }
+
+  Promise.all(ids.map((id) => fetchData(`${pokemon_API}/${id}`)))
+    .then((results) => {
+      const built = [...kept, ...results.map(buildSquadMember)];
+      if (team === 'A') {
+        squadA = built;
+        syncPlayerTeamStorage();
+      } else {
+        squadB = built;
+      }
+      renderSquadPreviews();
+      checkStartButton();
+    })
+    .catch(() => {
+      showCyberModal('Error de conexión', 'No se pudo generar el equipo desde PokéAPI. Intenta de nuevo.');
+    })
+    .finally(() => {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = idleLabel;
+      }
     });
-
-    Promise.all(fetchPromises)
-        .then(results => {
-            results.forEach(data => {
-                squadB.push({
-                    id: data.id,
-                    name: data.name,
-                    sprite: data.sprites.front_default || data.sprites.other["official-artwork"].front_default,
-                    types: data.types,
-                    stats: data.stats,
-                    moves: data.moves
-                });
-            });
-            renderSquadPreviews();
-            checkStartButton();
-        })
-        .catch(err => {
-            console.error('Error auto-generating opponents:', err);
-            showCyberModal('ERROR EN ENLACE', 'Fallo al conectar con la PokeAPI.');
-        });
 };
+
+const autoGeneratePlayerTeam = () =>
+  generateRandomTeamFor('A', 'btn-auto-player', 'Equipo aleatorio');
+
+const autoGenerateOpponents = () =>
+  generateRandomTeamFor('B', 'btn-auto-opponents', 'Generar rival');
 
 const removeSquadMember = (team, index) => {
-    playSound('error');
-    if (team === 'A') {
-        squadA.splice(index, 1);
-    } else {
-        squadB.splice(index, 1);
-    }
-    renderSquadPreviews();
-    checkStartButton();
+  window.playSound('click');
+  if (team === 'A') {
+    squadA.splice(index, 1);
+    syncPlayerTeamStorage();
+  } else {
+    squadB.splice(index, 1);
+  }
+  renderSquadPreviews();
+  checkStartButton();
 };
 
 const renderSquadPreviews = () => {
-    const listA = document.getElementById('squad-a-list');
-    const listB = document.getElementById('squad-b-list');
+  const listA = document.getElementById('squad-a-list');
+  const listB = document.getElementById('squad-b-list');
+  const countA = document.getElementById('squad-a-count');
+  const countB = document.getElementById('squad-b-count');
 
-    const render = (squad, container, team) => {
-        container.innerHTML = '';
-        squad.forEach((poke, idx) => {
-            const previewCard = document.createElement('div');
-            previewCard.className = 'card-container-poke2';
-            previewCard.style.width = '100px';
-            previewCard.style.padding = '8px';
-            previewCard.style.position = 'relative';
-            previewCard.innerHTML = `
-                <button type="button" onclick="removeSquadMember('${team}', ${idx})" style="position: absolute; top: 2px; right: 2px; background: transparent; border: none; color: var(--neon-red); font-size: 0.8rem; cursor: pointer;">&times;</button>
-                <div class="card-img-wrapper" style="height: 50px;">
-                    <img src="${poke.sprite}" alt="${poke.name}" style="max-height: 45px;">
-                </div>
-                <span class="pokemon-id" style="font-size: 0.55rem;">#${poke.id}</span>
-                <span style="font-family: var(--font-cyber); font-size: 0.55rem; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; display: block; text-align: center;">${poke.name}</span>
-            `;
-            container.appendChild(previewCard);
-        });
-    };
+  if (countA) countA.textContent = `${squadA.length} / 3`;
+  if (countB) countB.textContent = `${squadB.length} / 3`;
 
-    render(squadA, listA, 'A');
-    render(squadB, listB, 'B');
+  const render = (squad, container, team, teamLabel) => {
+    if (!container) return;
+    container.innerHTML = '';
+
+    for (let idx = 0; idx < 3; idx++) {
+      const poke = squad[idx];
+      if (!poke) {
+        const emptySlot = document.createElement('div');
+        emptySlot.className = 'squad-slot squad-slot--empty';
+        emptySlot.textContent = `Espacio ${idx + 1}`;
+        container.appendChild(emptySlot);
+        continue;
+      }
+
+      const displayName = formatName(poke.name);
+      const card = document.createElement('div');
+      card.className = 'squad-slot';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'squad-remove-btn';
+      removeBtn.setAttribute('aria-label', `Quitar a ${displayName} de ${teamLabel}`);
+      removeBtn.innerHTML = `
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>`;
+      removeBtn.addEventListener('click', () => removeSquadMember(team, idx));
+
+      const img = document.createElement('img');
+      img.src = poke.sprite;
+      img.width = 56;
+      img.height = 56;
+      img.alt = displayName;
+
+      const idSpan = document.createElement('span');
+      idSpan.className = 'catalog-id';
+      idSpan.textContent = window.formatCatalogId(poke.id);
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'squad-slot-name';
+      nameSpan.textContent = displayName;
+
+      card.append(removeBtn, img, idSpan, nameSpan);
+      container.appendChild(card);
+    }
+  };
+
+  render(squadA, listA, 'A', 'tu equipo');
+  render(squadB, listB, 'B', 'equipo rival');
 };
 
 const checkStartButton = () => {
-    const startBtn = document.getElementById('start-arena-btn');
-    if (startBtn) {
-        startBtn.disabled = !(squadA.length === 3 && squadB.length === 3);
+  const startBtn = document.getElementById('start-arena-btn');
+  const hint = document.getElementById('selection-hint');
+  const ready = squadA.length === 3 && squadB.length === 3;
+  if (startBtn) startBtn.disabled = !ready;
+  if (hint) {
+    hint.textContent = ready
+      ? 'Equipos listos. Pulsa «Iniciar combate 3v3» para comenzar.'
+      : `Faltan ${3 - squadA.length} en tu equipo y ${3 - squadB.length} en el rival.`;
+  }
+};
+
+// Hydrate Team A from Pokédex bridge (localStorage)
+const hydrateSavedPlayerTeam = () => {
+  const saved = window.getSavedArenaTeam();
+  if (!saved || saved.length === 0) {
+    renderSquadPreviews();
+    checkStartButton();
+    return;
+  }
+
+  Promise.all(saved.map((item) => fetchData(`${pokemon_API}/${item.id}`).catch(() => null))).then(
+    (results) => {
+      squadA = results.filter(Boolean).map(buildSquadMember);
+      renderSquadPreviews();
+      checkStartButton();
     }
+  );
 };
 
 // ==========================================================================
-// ARENA COMBAT ENGINE
+// ARENA COMBAT ENGINE (REAL 18x18 TYPES, PHYSICAL/SPECIAL, TACTICAL SWITCH)
 // ==========================================================================
 
+const getActiveFighter = (team) =>
+  team === 'A' ? squadA[battleState.activeA] : squadB[battleState.activeB];
+
+const ensureMovesLoaded = (member) => {
+  if (!member || member.movesLoaded) return Promise.resolve(member);
+
+  // Pick up to 4 moves preferring ones with real power so battles are lively
+  const sample = member.rawMoves.slice(0, 10);
+  return Promise.all(sample.map((m) => fetchData(m.move.url).catch(() => null))).then((details) => {
+    const valid = details.filter(Boolean);
+    const attacking = valid.filter((m) => m.power && m.power > 0);
+    const chosen = (attacking.length >= 4 ? attacking : valid).slice(0, 4);
+
+    member.moves = chosen.map((m) => ({
+      name: m.names?.find((n) => n.language.name === 'es')?.name || m.name.replace(/-/g, ' '),
+      type: m.type.name,
+      power: m.power || 40,
+      damageClass: m.damage_class?.name === 'special' ? 'special' : 'physical'
+    }));
+
+    if (member.moves.length === 0) {
+      member.moves = [{ name: 'Placaje', type: 'normal', power: 40, damageClass: 'physical' }];
+    }
+    member.movesLoaded = true;
+    return member;
+  });
+};
+
 const initializeArenaFight = () => {
-    playSound('scan');
-    // Hide selector phase
-    document.getElementById('selection-phase').style.display = 'none';
-    // Show battle phase
-    document.getElementById('battle-phase').style.display = 'block';
+  if (squadA.length < 3 || squadB.length < 3) return;
+  window.playSound('scan');
 
-    battleState.activeA = 0;
-    battleState.activeB = 0;
-    battleState.isProcessing = false;
+  // Reset full HP for fresh battle
+  squadA.forEach((m) => { m.hpCur = m.hpMax; });
+  squadB.forEach((m) => { m.hpCur = m.hpMax; });
 
-    const log = document.getElementById('arena-log');
-    if (log) log.innerHTML = `<p class="log-entry system-msg">[SISTEMA] INICIANDO ARENA DE COMBATE 3V3...</p>`;
+  const selectionEl = document.getElementById('selection-phase');
+  const battleEl = document.getElementById('battle-phase');
+  if (selectionEl) selectionEl.hidden = true;
+  if (battleEl) battleEl.hidden = false;
 
-    // Render reserve indicator dots
-    renderReservePills();
+  battleState.activeA = 0;
+  battleState.activeB = 0;
+  battleState.isProcessing = true;
+  battleState.finished = false;
 
-    // Load first fighters
-    loadActiveFighters().then(() => {
-        // Randomize first turn
-        battleState.turn = Math.random() > 0.5 ? 'player' : 'cpu';
-        appendArenaLog(`DECIDIENDO TURNO INICIAL DE FORMA ALEATORIA...`);
-        
-        setTimeout(() => {
-            if (battleState.turn === 'player') {
-                appendArenaLog(`[TURNO] ¡EL JUGADOR INICIA EL PRIMER ATAQUE!`);
-                renderPlayerAttackControls();
-            } else {
-                appendArenaLog(`[TURNO] ¡EL OPONENTE RIVAL TOMA LA INICIATIVA!`);
-                triggerCPUTurn();
-            }
-        }, 1200);
+  const log = document.getElementById('arena-log');
+  if (log) log.innerHTML = '<p class="log-entry system-msg">Iniciando combate 3v3…</p>';
+
+  renderReservePills();
+
+  syncActiveFightersUI()
+    .then(() => {
+      battleState.isProcessing = false;
+      const fighterA = getActiveFighter('A');
+      const fighterB = getActiveFighter('B');
+      battleState.turn = fighterA.speed >= fighterB.speed ? 'player' : 'cpu';
+
+      if (battleState.turn === 'player') {
+        appendArenaLog(`${formatName(fighterA.name)} es más rápido y toma el primer turno.`, true);
+        renderPlayerAttackControls();
+      } else {
+        appendArenaLog(`${formatName(fighterB.name)} es más rápido y toma la iniciativa.`, true);
+        triggerCPUTurn();
+      }
+    })
+    .catch(() => {
+      showCyberModal('Error al preparar el combate', 'No se pudieron cargar los movimientos desde PokéAPI.');
+      resetArenaToSelection();
     });
 };
 
 const renderReservePills = () => {
-    const reserveA = document.getElementById('reserve-a-pills');
-    const reserveB = document.getElementById('reserve-b-pills');
+  const reserveA = document.getElementById('reserve-a-pills');
+  const reserveB = document.getElementById('reserve-b-pills');
 
-    const renderPills = (squad, activeIdx, container) => {
-        container.innerHTML = '';
-        squad.forEach((poke, idx) => {
-            const pill = document.createElement('span');
-            pill.style.width = '8px';
-            pill.style.height = '8px';
-            pill.style.borderRadius = '50%';
-            
-            if (idx < activeIdx) {
-                // Fainted
-                pill.style.backgroundColor = 'var(--neon-red)';
-                pill.style.boxShadow = '0 0 5px var(--neon-red)';
-            } else if (idx === activeIdx) {
-                // Active
-                pill.style.backgroundColor = 'var(--neon-cyan)';
-                pill.style.boxShadow = '0 0 8px var(--neon-cyan)';
-            } else {
-                // Reserve alive
-                pill.style.backgroundColor = 'var(--neon-green)';
-                pill.style.boxShadow = '0 0 5px var(--neon-green)';
-            }
-            container.appendChild(pill);
-        });
-    };
+  const renderChips = (squad, activeIdx, container) => {
+    if (!container) return;
+    container.innerHTML = '';
 
-    renderPills(squadA, battleState.activeA, reserveA);
-    renderPills(squadB, battleState.activeB, reserveB);
+    squad.forEach((poke, idx) => {
+      const chip = document.createElement('span');
+      const displayName = formatName(poke.name);
+      const isFainted = poke.hpCur <= 0;
+
+      if (isFainted) {
+        chip.className = 'reserve-chip reserve-chip--fainted';
+        chip.setAttribute('aria-label', `${displayName}: debilitado`);
+        chip.innerHTML = `<span aria-hidden="true">×</span>${displayName}`;
+      } else if (idx === activeIdx) {
+        chip.className = 'reserve-chip reserve-chip--active';
+        chip.setAttribute('aria-label', `${displayName}: en combate (${poke.hpCur} de ${poke.hpMax} PS)`);
+        chip.innerHTML = `<span aria-hidden="true">●</span>${displayName}`;
+      } else {
+        chip.className = 'reserve-chip';
+        chip.setAttribute('aria-label', `${displayName}: en reserva (${poke.hpCur} de ${poke.hpMax} PS)`);
+        chip.innerHTML = `<span aria-hidden="true">○</span>${displayName}`;
+      }
+
+      container.appendChild(chip);
+    });
+  };
+
+  renderChips(squadA, battleState.activeA, reserveA);
+  renderChips(squadB, battleState.activeB, reserveB);
 };
 
-const loadActiveFighters = () => {
-    const memberA = squadA[battleState.activeA];
-    const memberB = squadB[battleState.activeB];
+const syncActiveFightersUI = () => {
+  const memberA = getActiveFighter('A');
+  const memberB = getActiveFighter('B');
+  if (!memberA || !memberB) return Promise.resolve();
 
-    if (!memberA || !memberB) return Promise.resolve();
+  const nameA = formatName(memberA.name);
+  const nameB = formatName(memberB.name);
 
-    // Setup Detailed Player Stats
-    battleState.pokemonA = {
-        name: memberA.name,
-        sprite: memberA.sprite,
-        hpMax: memberA.stats[0].base_stat * 2, // Double stats for longer battle
-        hpCur: memberA.stats[0].base_stat * 2,
-        attack: memberA.stats[1].base_stat,
-        defense: memberA.stats[2].base_stat,
-        types: memberA.types.map(t => t.type.name),
-        moves: []
-    };
+  const imgA = document.getElementById('fighter-a-img');
+  imgA.src = memberA.sprite;
+  imgA.alt = nameA;
+  document.getElementById('fighter-a-name').textContent = `${window.formatCatalogId(memberA.id)} ${nameA}`;
+  updateHPBar('A');
 
-    // Setup Detailed CPU Stats
-    battleState.pokemonB = {
-        name: memberB.name,
-        sprite: memberB.sprite,
-        hpMax: memberB.stats[0].base_stat * 2,
-        hpCur: memberB.stats[0].base_stat * 2,
-        attack: memberB.stats[1].base_stat,
-        defense: memberB.stats[2].base_stat,
-        types: memberB.types.map(t => t.type.name),
-        moves: []
-    };
+  const imgB = document.getElementById('fighter-b-img');
+  imgB.src = memberB.sprite;
+  imgB.alt = nameB;
+  document.getElementById('fighter-b-name').textContent = `${window.formatCatalogId(memberB.id)} ${nameB}`;
+  updateHPBar('B');
 
-    // Load UI
-    document.getElementById('fighter-a-img').src = battleState.pokemonA.sprite;
-    document.getElementById('fighter-a-name').textContent = `#${memberA.id} - ${battleState.pokemonA.name.toUpperCase()}`;
-    updateHPBar('A');
-
-    document.getElementById('fighter-b-img').src = battleState.pokemonB.sprite;
-    document.getElementById('fighter-b-name').textContent = `#${memberB.id} - ${battleState.pokemonB.name.toUpperCase()}`;
-    updateHPBar('B');
-
-    // Load Movesets
-    const rawMovesA = memberA.moves.slice(0, 4);
-    const rawMovesB = memberB.moves.slice(0, 4);
-
-    const promisesA = rawMovesA.map(m => fetchData(m.move.url));
-    const promisesB = rawMovesB.map(m => fetchData(m.move.url));
-
-    return Promise.all([...promisesA, ...promisesB]).then(results => {
-        const movesA = results.slice(0, promisesA.length);
-        const movesB = results.slice(promisesA.length);
-
-        battleState.pokemonA.moves = movesA.map(m => ({
-            name: m.name,
-            type: m.type.name,
-            power: m.power || 40
-        }));
-
-        battleState.pokemonB.moves = movesB.map(m => ({
-            name: m.name,
-            type: m.type.name,
-            power: m.power || 40
-        }));
-    });
+  renderReservePills();
+  return Promise.all([ensureMovesLoaded(memberA), ensureMovesLoaded(memberB)]);
 };
 
 const updateHPBar = (team) => {
-    const poke = team === 'A' ? battleState.pokemonA : battleState.pokemonB;
-    const hpBar = document.getElementById(`fighter-${team.toLowerCase()}-hp`);
-    const hpText = document.getElementById(`fighter-${team.toLowerCase()}-hp-text`);
+  const poke = getActiveFighter(team);
+  const hpBar = document.getElementById(`fighter-${team.toLowerCase()}-hp`);
+  const hpText = document.getElementById(`fighter-${team.toLowerCase()}-hp-text`);
 
-    if (poke && hpBar && hpText) {
-        const percent = (poke.hpCur / poke.hpMax) * 100;
-        hpBar.style.width = `${percent}%`;
-        hpText.textContent = `${poke.hpCur} / ${poke.hpMax} HP`;
-    }
+  if (poke && hpBar && hpText) {
+    setHealthBar(hpBar, poke.hpCur / poke.hpMax);
+    hpText.textContent = `${poke.hpCur} / ${poke.hpMax} PS`;
+  }
+};
+
+const renderTacticalSwitchBar = (show) => {
+  const bar = document.getElementById('arena-switch-bar');
+  const container = document.getElementById('arena-switch-buttons');
+  if (!bar || !container) return;
+
+  if (!show || battleState.finished) {
+    bar.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+
+  const aliveBench = squadA
+    .map((member, idx) => ({ member, idx }))
+    .filter(({ member, idx }) => idx !== battleState.activeA && member.hpCur > 0);
+
+  if (aliveBench.length === 0) {
+    bar.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+
+  bar.hidden = false;
+  container.innerHTML = '';
+  aliveBench.forEach(({ member, idx }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = `Cambiar a ${formatName(member.name)} (${member.hpCur}/${member.hpMax} PS)`;
+    btn.addEventListener('click', () => switchPlayerPokemon(idx));
+    container.appendChild(btn);
+  });
+};
+
+const switchPlayerPokemon = (targetIdx) => {
+  if (battleState.isProcessing || battleState.turn !== 'player' || battleState.finished) return;
+  const target = squadA[targetIdx];
+  if (!target || target.hpCur <= 0 || targetIdx === battleState.activeA) return;
+
+  battleState.isProcessing = true;
+  renderTacticalSwitchBar(false);
+  window.playSound('scan');
+
+  const prevName = formatName(getActiveFighter('A').name);
+  battleState.activeA = targetIdx;
+  appendArenaLog(`Retiras a ${prevName} y envías a ${formatName(target.name)}.`, true);
+
+  syncActiveFightersUI().then(() => {
+    setTimeout(() => {
+      battleState.isProcessing = false;
+      battleState.turn = 'cpu';
+      triggerCPUTurn();
+    }, 650);
+  });
 };
 
 const renderPlayerAttackControls = () => {
-    const container = document.getElementById('arena-actions');
-    const title = document.getElementById('action-panel-title');
-    if (!container || !battleState.pokemonA) return;
+  const container = document.getElementById('arena-actions');
+  const title = document.getElementById('action-panel-title');
+  const fighterA = getActiveFighter('A');
+  if (!container || !fighterA) return;
 
-    title.textContent = `// SELECCIONAR ACCIÓN: ${battleState.pokemonA.name.toUpperCase()}`;
-    container.innerHTML = '';
+  if (title) title.textContent = `Turno de ${formatName(fighterA.name)}`;
+  container.innerHTML = '';
 
-    battleState.pokemonA.moves.forEach(move => {
-        const btn = document.createElement('button');
-        btn.className = `cyber-btn-sm type-badge ${move.type}`;
-        btn.style.cursor = 'pointer';
-        btn.style.textTransform = 'uppercase';
-        btn.textContent = move.name.replace(/-/g, ' ');
-        btn.onclick = () => {
-            if (battleState.isProcessing || battleState.turn !== 'player') return;
-            executeAttack('player', move);
-        };
-        container.appendChild(btn);
+  fighterA.moves.forEach((move) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'move-btn';
+    const typeLabel = window.POKEDEX_TYPES_ES[move.type]?.label || move.type;
+    const classLabel = move.damageClass === 'special' ? 'Esp.' : 'Fís.';
+    btn.innerHTML = `
+      <span class="move-btn-info">
+        <span>${move.name}</span>
+        <span class="move-btn-sub">${typeLabel} (${classLabel})</span>
+      </span>
+      <span class="move-btn-meta">${move.power}</span>
+    `;
+    btn.addEventListener('click', () => {
+      if (battleState.isProcessing || battleState.turn !== 'player' || battleState.finished) return;
+      executeAttack('player', move);
     });
+    container.appendChild(btn);
+  });
+
+  renderTacticalSwitchBar(true);
 };
 
-// Core Combat Turn
 const executeAttack = (attackerSide, move) => {
-    battleState.isProcessing = true;
-    const isPlayerAttacking = attackerSide === 'player';
-    
-    const attacker = isPlayerAttacking ? battleState.pokemonA : battleState.pokemonB;
-    const defender = isPlayerAttacking ? battleState.pokemonB : battleState.pokemonA;
-    const defenderTeam = isPlayerAttacking ? 'B' : 'A';
+  battleState.isProcessing = true;
+  renderTacticalSwitchBar(false);
 
-    playSound('click');
+  const isPlayerAttacking = attackerSide === 'player';
+  const attacker = getActiveFighter(isPlayerAttacking ? 'A' : 'B');
+  const defender = getActiveFighter(isPlayerAttacking ? 'B' : 'A');
+  const defenderTeam = isPlayerAttacking ? 'B' : 'A';
 
-    // Calculate base damage
-    let baseDmg = Math.floor(((attacker.attack / 7) + (move.power / 6)) + (Math.random() * 4));
-    
-    // Type matchup calculation mock
-    // Simple checks: super effective if fire -> grass, water -> fire, grass -> water etc.
-    let mult = 1.0;
-    const typeAdvantages = {
-        fire: ['grass', 'ice', 'bug', 'steel'],
-        water: ['fire', 'ground', 'rock'],
-        grass: ['water', 'ground', 'rock'],
-        electric: ['water', 'flying'],
-        ice: ['grass', 'ground', 'flying', 'dragon'],
-        fighting: ['normal', 'ice', 'rock', 'dark', 'steel'],
-        poison: ['grass', 'fairy'],
-        ground: ['fire', 'electric', 'poison', 'rock', 'steel'],
-        flying: ['grass', 'fighting', 'bug'],
-        psychic: ['fighting', 'poison'],
-        bug: ['grass', 'psychic', 'dark'],
-        rock: ['fire', 'ice', 'flying', 'bug'],
-        ghost: ['psychic', 'ghost'],
-        dragon: ['dragon'],
-        dark: ['psychic', 'ghost'],
-        steel: ['ice', 'rock', 'fairy'],
-        fairy: ['fighting', 'dragon', 'dark']
-    };
+  window.playSound('click');
 
-    defender.types.forEach(defType => {
-        if (typeAdvantages[move.type] && typeAdvantages[move.type].includes(defType)) {
-            mult *= 1.5;
-        }
-    });
+  const mult = window.getTypeMultiplier(move.type, defender.types);
 
-    let damage = Math.floor(baseDmg * mult);
+  if (mult === 0) {
+    appendArenaLog(
+      `${formatName(attacker.name)} usó ${move.name}, pero no afecta a ${formatName(defender.name)} (inmune).`
+    );
+  } else {
+    const atkStat = move.damageClass === 'special' ? attacker.spAttack : attacker.attack;
+    const defStat = Math.max(25, move.damageClass === 'special' ? defender.spDefense : defender.defense);
+    const stab = attacker.types.includes(move.type) ? 1.25 : 1.0;
     const isCritical = Math.random() > 0.88;
-    if (isCritical) damage = Math.floor(damage * 1.5);
+    const critMult = isCritical ? 1.5 : 1.0;
 
-    // Apply damage
+    const raw = ((move.power * (atkStat / defStat)) / 3.4 + 6) * stab * mult * critMult;
+    const variance = 0.9 + Math.random() * 0.2;
+    const damage = Math.max(1, Math.round(raw * variance));
+
     defender.hpCur = Math.max(0, defender.hpCur - damage);
     updateHPBar(defenderTeam);
+    renderReservePills();
 
-    let effectMsg = '';
-    if (mult > 1) effectMsg = ' ¡Es súper efectivo!';
-    if (isCritical) effectMsg += ' ¡GOLPE CRÍTICO!';
+    const notes = [];
+    if (mult >= 2) notes.push(`súper efectivo ${window.formatMultiplier(mult)}`);
+    else if (mult < 1) notes.push(`poco eficaz ${window.formatMultiplier(mult)}`);
+    if (isCritical) notes.push('crítico');
+    const noteSuffix = notes.length > 0 ? ` (${notes.join(', ')})` : '';
 
-    appendArenaLog(`${attacker.name.toUpperCase()} usó ${move.name.toUpperCase()} e infligió ${damage} dmg.${effectMsg}`);
+    appendArenaLog(
+      `${formatName(attacker.name)} usó ${move.name} e infligió ${damage} PS${noteSuffix}.`
+    );
+  }
 
-    // Check Faint
-    if (defender.hpCur <= 0) {
-        playSound('faint');
-        appendArenaLog(`[¡CAÍDO!] ${defender.name.toUpperCase()} se ha debilitado.`);
-        
-        setTimeout(() => {
-            handleSquadRelevo(defenderTeam);
-        }, 1000);
-        return;
+  if (defender.hpCur <= 0) {
+    window.playSound('faint');
+    appendArenaLog(`${formatName(defender.name)} se debilitó.`, true);
+    setTimeout(() => handleSquadRelevo(defenderTeam), 850);
+    return;
+  }
+
+  setTimeout(() => {
+    battleState.isProcessing = false;
+    if (isPlayerAttacking) {
+      battleState.turn = 'cpu';
+      triggerCPUTurn();
+    } else {
+      battleState.turn = 'player';
+      renderPlayerAttackControls();
     }
-
-    // Switch turns
-    setTimeout(() => {
-        battleState.isProcessing = false;
-        if (isPlayerAttacking) {
-            battleState.turn = 'cpu';
-            triggerCPUTurn();
-        } else {
-            battleState.turn = 'player';
-            renderPlayerAttackControls();
-        }
-    }, 1000);
+  }, 750);
 };
 
 const triggerCPUTurn = () => {
-    const container = document.getElementById('arena-actions');
-    const title = document.getElementById('action-panel-title');
-    if (container) container.innerHTML = '<span class="status-pill" style="grid-column: 1 / -1; text-align: center; color: var(--neon-red); border-color: rgba(255,0,91,0.25);">PROCESANDO TURNO DE OPONENTE...</span>';
-    if (title) title.textContent = '// TURNO DEL OPONENTE';
+  const container = document.getElementById('arena-actions');
+  const title = document.getElementById('action-panel-title');
+  renderTacticalSwitchBar(false);
+  if (container) {
+    container.innerHTML = '<p class="arena-turn-status">El rival está eligiendo movimiento…</p>';
+  }
+  if (title) title.textContent = 'Turno del rival';
 
-    setTimeout(() => {
-        if (battleState.opponentHP <= 0 || battleState.playerHP <= 0 || battleState.isProcessing) return;
-        
-        // Pick random move
-        const moves = battleState.pokemonB.moves;
-        const randomMove = moves[Math.floor(Math.random() * moves.length)];
-        executeAttack('cpu', randomMove);
-    }, 1200);
+  setTimeout(() => {
+    const fighterA = getActiveFighter('A');
+    const fighterB = getActiveFighter('B');
+    if (
+      battleState.finished ||
+      battleState.isProcessing ||
+      !fighterA ||
+      !fighterB ||
+      fighterA.hpCur <= 0 ||
+      fighterB.hpCur <= 0
+    ) {
+      return;
+    }
+
+    const moves = fighterB.moves;
+    if (!moves || moves.length === 0) return;
+    // Slight CPU preference for moves that are not 0x immune
+    const usable = moves.filter((m) => window.getTypeMultiplier(m.type, fighterA.types) > 0);
+    const pool = usable.length > 0 ? usable : moves;
+    const chosenMove = pool[Math.floor(Math.random() * pool.length)];
+    executeAttack('cpu', chosenMove);
+  }, 850);
 };
 
 const handleSquadRelevo = (team) => {
-    if (team === 'A') {
-        battleState.activeA++;
-        renderReservePills();
-        if (battleState.activeA >= squadA.length) {
-            // Player lost
-            endBattleSimulation(false);
-        } else {
-            appendArenaLog(`[RELEVO] ¡Sale ${squadA[battleState.activeA].name.toUpperCase()} al campo de batalla!`);
-            loadActiveFighters().then(() => {
-                battleState.isProcessing = false;
-                battleState.turn = 'cpu'; // CPU strikes
-                triggerCPUTurn();
-            });
-        }
-    } else {
-        battleState.activeB++;
-        renderReservePills();
-        if (battleState.activeB >= squadB.length) {
-            // Player won
-            endBattleSimulation(true);
-        } else {
-            appendArenaLog(`[RELEVO RIVAL] ¡El oponente envía a ${squadB[battleState.activeB].name.toUpperCase()}!`);
-            loadActiveFighters().then(() => {
-                battleState.isProcessing = false;
-                battleState.turn = 'player'; // Player turn
-                renderPlayerAttackControls();
-            });
-        }
-    }
+  const squad = team === 'A' ? squadA : squadB;
+  const nextAliveIdx = squad.findIndex((m) => m.hpCur > 0);
+
+  if (nextAliveIdx === -1) {
+    renderReservePills();
+    endBattleSimulation(team === 'B');
+    return;
+  }
+
+  if (team === 'A') {
+    battleState.activeA = nextAliveIdx;
+    appendArenaLog(`Entra ${formatName(squadA[nextAliveIdx].name)} a tu lado del campo.`, true);
+    syncActiveFightersUI().then(() => {
+      battleState.isProcessing = false;
+      battleState.turn = 'player';
+      renderPlayerAttackControls();
+    });
+  } else {
+    battleState.activeB = nextAliveIdx;
+    appendArenaLog(`El rival envía a ${formatName(squadB[nextAliveIdx].name)}.`, true);
+    syncActiveFightersUI().then(() => {
+      battleState.isProcessing = false;
+      battleState.turn = 'player';
+      renderPlayerAttackControls();
+    });
+  }
 };
 
 const endBattleSimulation = (playerWon) => {
-    battleState.isProcessing = true;
-    
-    if (playerWon) {
-        playSound('win');
-        showCyberModal('¡VICTORIA EN ARENA!', 'Has derrotado a todas las unidades del escuadrón rival de la CPU. Simulación de combate exitosa.');
-        appendArenaLog(`[SISTEMA] SIMULACIÓN COMPLETADA: ¡VICTORIA TOTAL JUGADOR!`);
-    } else {
-        playSound('error');
-        showCyberModal('¡DERROTA EN ARENA!', 'Tus 3 unidades de combate han sido destruidas. El escuadrón rival se declara ganador.');
-        appendArenaLog(`[SISTEMA] SIMULACIÓN COMPLETADA: DETECTADA DERROTA.`);
-    }
+  battleState.isProcessing = true;
+  battleState.finished = true;
+  renderTacticalSwitchBar(false);
 
-    // Reset controls
-    const container = document.getElementById('arena-actions');
-    if (container) {
-        container.innerHTML = `
-            <button class="cyber-btn" onclick="resetArenaToSelection()" style="grid-column: 1 / -1; width: 100%; border-color: var(--neon-cyan); color: var(--neon-cyan);">
-                REINICIAR ARENA DE COMBATE
-            </button>
-        `;
-    }
+  if (playerWon) {
+    window.playSound('win');
+    window.openAppDialog('Victoria en la arena', 'Derrotaste a los 3 Pokémon del equipo rival.');
+    appendArenaLog('Combate terminado: victoria de tu equipo.', true);
+  } else {
+    window.playSound('error');
+    window.openAppDialog('Derrota en la arena', 'Tus 3 Pokémon se debilitaron. Puedes ajustar tu equipo e intentar de nuevo.');
+    appendArenaLog('Combate terminado: victoria del rival.', true);
+  }
+
+  const container = document.getElementById('arena-actions');
+  const title = document.getElementById('action-panel-title');
+  if (title) title.textContent = 'Resultado final';
+  if (container) {
+    container.innerHTML = `
+      <button type="button" class="btn btn-primary btn-full" onclick="resetArenaToSelection()">
+        Armar un nuevo combate
+      </button>`;
+  }
 };
 
 const resetArenaToSelection = () => {
-    playSound('click');
-    document.getElementById('battle-phase').style.display = 'none';
-    document.getElementById('selection-phase').style.display = 'block';
-    
-    squadA = [];
-    squadB = [];
-    renderSquadPreviews();
-    checkStartButton();
+  window.playSound('click');
+  battleState.finished = true;
+  renderTacticalSwitchBar(false);
+  const selectionEl = document.getElementById('selection-phase');
+  const battleEl = document.getElementById('battle-phase');
+  if (battleEl) battleEl.hidden = true;
+  if (selectionEl) selectionEl.hidden = false;
+
+  // Keep player's team intact so they can tweak it easily, reset HP
+  squadA.forEach((m) => { m.hpCur = m.hpMax; });
+  squadB.forEach((m) => { m.hpCur = m.hpMax; });
+  renderSquadPreviews();
+  checkStartButton();
 };
 
-const appendArenaLog = (msg) => {
-    const log = document.getElementById('arena-log');
-    if (log) {
-        const entry = document.createElement('p');
-        entry.className = 'log-entry';
-        entry.textContent = `> ${msg}`;
-        log.appendChild(entry);
-        log.scrollTop = log.scrollHeight;
-    }
+const appendArenaLog = (msg, isSystem = false) => {
+  const log = document.getElementById('arena-log');
+  if (!log) return;
+  const entry = document.createElement('p');
+  entry.className = isSystem ? 'log-entry system-msg' : 'log-entry';
+  entry.textContent = msg;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
 };
+
+// Bootstrap with any team sent from Pokédex
+hydrateSavedPlayerTeam();

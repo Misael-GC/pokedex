@@ -1,0 +1,25 @@
+{
+  "name": "Pokédex — Guía de campo",
+  "short_name": "Pokédex",
+  "description": "Guía de campo interactiva de 1025 especies Pokémon y Arena de combate 3v3.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#c62828",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./img/pokebola.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./img/pokebola.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,421 +1,523 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokédex Terminal // v2.0</title>
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome -->
-    <script src="https://kit.fontawesome.com/a3356dc614.js" crossorigin="anonymous"></script>
-    <link rel="icon" href="./img/pokebola.png">
-    <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#c62828">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>Pokédex, guía de campo</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="./img/pokebola.png">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <div class="terminal-container">
-        <!-- Terminal Header -->
-        <header class="terminal-header">
-            <div class="header-left">
-                <div class="pulse-indicator">
-                    <span class="pulse-core"></span>
-                    <span class="pulse-ring"></span>
-                </div>
-                <div class="terminal-title">
-                    <h1>POKÉDEX // TERMINAL OS</h1>
-                    <span class="terminal-status">SYSTEM_ONLINE // SECURE_CONN</span>
-                </div>
-            </div>
-            <nav class="header-nav">
-                <a href="./arena.html" class="cyber-btn-sm" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; text-decoration: none; color: var(--text-muted);" title="Ir a la Arena de Combate 3v3">
-                    <i class="fa-solid fa-gamepad"></i>
-                </a>
-                <button id="theme-toggle" class="cyber-btn-sm" aria-label="Toggle Theme" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;" title="Alternar Tema Claro/Oscuro">
-                    <i class="fa-solid fa-sun" id="theme-icon"></i>
-                </button>
-                <button id="hud-toggle" class="cyber-btn-sm" aria-label="Toggle HUD Mode" style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;" title="Alternar Efecto Visor Holográfico">
-                    <i class="fa-solid fa-expand" id="hud-icon"></i>
-                </button>
-                <a href="https://github.com/Misael-GC" target="_blank" class="nav-icon" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/misael-g%C3%B3mez-cuautle-5976491b9/" target="_blank" class="nav-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-            </nav>
-        </header>
+  <a href="#main-content" class="skip-link">Ir al contenido principal</a>
 
-        <!-- Main Display Grid -->
-        <main class="terminal-grid">
-            <!-- Left Column: Holographic Visualizer -->
-            <section class="panel-left">
-                <!-- Search Form -->
-                <form id="search-form" onsubmit="searchPokemon(event)" class="search-box">
-                    <div class="search-input-wrapper">
-                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                        <input type="text" name="search" placeholder="Nombre o ID del Pokémon..." autocomplete="off">
-                    </div>
-                    <button type="submit" class="cyber-btn btn-search">SCAN</button>
-                </form>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <a href="./index.html" class="brand-group" aria-label="Pokédex, inicio">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="14" r="12.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M1.5 14a12.5 12.5 0 0 1 25 0Z" fill="var(--accent)"/>
+          <line x1="1.5" y1="14" x2="26.5" y2="14" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="14" cy="14" r="3.5" fill="var(--bg-page)" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">Pokédex</span>
+          <span id="brand-caught-summary" class="brand-subtitle">Guía de campo (1025 especies)</span>
+        </span>
+      </a>
 
-                <!-- Holographic Display Screen -->
-                <div class="hologram-screen">
-                    <div class="screen-glare"></div>
-                    <div class="screen-lines"></div>
-                    <div class="screen-decorations">
-                        <span class="decor-tag top-left">SYS.VIEW_01</span>
-                        <span class="decor-tag top-right">REF_890A</span>
-                        <span class="decor-tag bottom-left">RADAR_INIT</span>
-                        <span class="decor-tag bottom-right">AUDIO_ZOOM</span>
-                    </div>
+      <div class="header-controls">
+        <nav class="primary-nav" aria-label="Navegación principal">
+          <a href="./index.html" class="nav-tab" aria-current="page">Pokédex</a>
+          <a id="nav-arena-link" href="./arena.html" class="nav-tab">Arena 3v3</a>
+        </nav>
 
-                    <!-- Image Viewer -->
-                    <div class="pokemon-viewer">
-                        <img src="" alt="Cargando Pokémon..." id="poke-img">
-                    </div>
-
-                    <!-- Sprite Rotator & Audio Controls -->
-                    <div class="sprite-controls">
-                        <button class="icon-btn" onclick="prevImg()" title="Sprite Anterior">
-                            <i class="fa-solid fa-rotate-left"></i>
-                        </button>
-                        <button class="cyber-btn-sm cry-btn" onclick="playCry()" title="Reproducir Grito">
-                            <i class="fa-solid fa-volume-high"></i> CRY
-                        </button>
-                        <button class="icon-btn" onclick="nextImg()" title="Siguiente Sprite">
-                            <i class="fa-solid fa-rotate-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Main Navigate Controls -->
-                <div class="pokemon-navigator">
-                    <button class="cyber-btn nav-btn" onclick="prevPokemon()">
-                        <i class="fa-solid fa-chevron-left"></i> PREV
-                    </button>
-                    <div class="status-pill">INDEX_SCANNER</div>
-                    <button class="cyber-btn nav-btn" onclick="nextPokemon()">
-                        NEXT <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Right Column: Diagnostics & Stats -->
-            <section class="panel-right">
-                <!-- Name & Description Panel -->
-                <div class="info-card">
-                    <div class="info-header">
-                        <h2 id="name" class="pokemon-title">#001 - ...</h2>
-                    </div>
-                    <div class="description-box">
-                        <p id="desc">Inicializando sistema de diagnóstico. Cargando datos del espécimen...</p>
-                    </div>
-                </div>
-
-                <!-- Stats Panel -->
-                <div class="stats-card">
-                    <h3 class="panel-subtitle">// ANÁLISIS DE ATRIBUTOS</h3>
-                    
-                    <div class="stats-list">
-                        <!-- Stat: HP -->
-                        <div class="stat-row">
-                            <div class="stat-info">
-                                <span class="stat-label">PS</span>
-                                <span class="stat-val" id="ps-val">-</span>
-                            </div>
-                            <div class="custom-progress">
-                                <div class="progress-fill hp-color" id="ps" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Stat: Attack -->
-                        <div class="stat-row">
-                            <div class="stat-info">
-                                <span class="stat-label">ATAQUE</span>
-                                <span class="stat-val" id="dmg-val">-</span>
-                            </div>
-                            <div class="custom-progress">
-                                <div class="progress-fill attack-color" id="dmg" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Stat: Defense -->
-                        <div class="stat-row">
-                            <div class="stat-info">
-                                <span class="stat-label">DEFENSA</span>
-                                <span class="stat-val" id="dfs-val">-</span>
-                            </div>
-                            <div class="custom-progress">
-                                <div class="progress-fill defense-color" id="dfs" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Stat: Special Defense -->
-                        <div class="stat-row">
-                            <div class="stat-info">
-                                <span class="stat-label">DEF. ESP</span>
-                                <span class="stat-val" id="sp-def-val">-</span>
-                            </div>
-                            <div class="custom-progress">
-                                <div class="progress-fill sp-def-color" id="sp-def" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Stat: Speed -->
-                        <div class="stat-row">
-                            <div class="stat-info">
-                                <span class="stat-label">VELOCIDAD</span>
-                                <span class="stat-val" id="speed-val">-</span>
-                            </div>
-                            <div class="custom-progress">
-                                <div class="progress-fill speed-color" id="speed" style="width: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Mid-Level Diagnostics: Spans full width dynamically -->
-        <section class="diagnostics-row">
-            <!-- Left Card: Combat Multipliers & Evolutions -->
-            <div class="stats-card">
-                <h3 class="panel-subtitle">// DIAGNÓSTICO DE COMBATE (MULTIPLICADORES)</h3>
-                <div id="effectiveness-container" class="effectiveness-box"></div>
-                <hr class="cyber-divider" style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
-                <h3 class="panel-subtitle">// SECUENCIA DE EVOLUCIÓN</h3>
-                <div id="evolutions-list" class="evolutions-grid"></div>
-            </div>
-
-            <!-- Right Card: Battle Simulator -->
-            <div class="stats-card">
-                <h3 class="panel-subtitle">// SIMULADOR DE COMBATE EN TIEMPO REAL</h3>
-                <div class="simulator-container">
-                    <div class="sim-header" style="display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-input); padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 12px;">
-                        <div class="sim-opponent" style="flex-grow: 1;">
-                            <span id="opp-name" style="font-family: var(--font-cyber); font-size: 0.85rem; color: var(--text-main); display: block; margin-bottom: 4px;">OPONENTE</span>
-                            <div class="custom-progress" style="background-color: rgba(255,255,255,0.05);"><div id="opp-hp-bar" class="progress-fill hp-color" style="width: 100%"></div></div>
-                        </div>
-                        <img id="opp-img" src="" alt="Oponente" style="width: 55px; height: 55px; object-fit: contain; margin-left: 12px; filter: drop-shadow(0 0 6px var(--neon-cyan));">
-                    </div>
-                    <div class="sim-log-panel" id="battle-log" style="height: 110px; background-color: #03060c; border: 1px solid rgba(0,242,254,0.1); border-radius: 4px; padding: 10px; overflow-y: auto; font-family: monospace; font-size: 0.7rem; color: #00f2fe; line-height: 1.4; display: flex; flex-direction: column; gap: 4px;">
-                        <p class="log-entry system-msg">[SYSTEM] Esperando inicialización...</p>
-                    </div>
-                    <div class="sim-player-bar" style="margin-top: 12px;">
-                        <span class="player-label" style="font-family: var(--font-cyber); font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 4px;">MI POKÉMON (HP)</span>
-                        <div class="custom-progress" style="background-color: rgba(255,255,255,0.05);"><div id="player-hp-bar" class="progress-fill hp-color" style="width: 100%"></div></div>
-                    </div>
-                    <div class="sim-actions" style="margin-top: 15px;">
-                        <span class="actions-title" style="font-family: var(--font-cyber); font-size: 0.65rem; color: var(--text-muted); display: block; margin-bottom: 8px;">SELECCIONAR ATAQUE DE DIAGNÓSTICO:</span>
-                        <div id="battle-moves-container" class="battle-actions-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Lower Diagnostics Row (Moves & Radar/QR) -->
-        <section class="diagnostics-row" style="margin-top: 25px;">
-            <!-- Moveset Terminal -->
-            <div class="stats-card" style="flex: 2; min-width: 280px;">
-                <h3 class="panel-subtitle">// BASE DE MOVIMIENTOS REGISTRADOS</h3>
-                <div class="table-responsive" style="overflow-x: auto; width: 100%;">
-                    <table class="cyber-table" style="width: 100%; border-collapse: collapse; font-family: var(--font-standard); font-size: 0.75rem; text-align: left;">
-                        <thead>
-                            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-family: var(--font-cyber); font-size: 0.65rem;">
-                                <th style="padding: 10px 5px;">ATAQUE</th>
-                                <th style="padding: 10px 5px;">TIPO</th>
-                                <th style="padding: 10px 5px;">PODER</th>
-                                <th style="padding: 10px 5px;">PREC.</th>
-                                <th style="padding: 10px 5px;">MÉTODO / NIVEL</th>
-                            </tr>
-                        </thead>
-                        <tbody id="moves-table-body">
-                            <!-- JS loaded rows -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Radar & QR Specimen Card -->
-            <div class="stats-card" style="flex: 1.2; min-width: 280px; display: flex; gap: 20px; flex-wrap: wrap;">
-                <!-- Radar Panel -->
-                <div class="radar-card-half" style="flex: 1; min-width: 120px; display: flex; flex-direction: column;">
-                    <h3 class="panel-subtitle" style="margin-bottom: 10px;">// RADAR DE HÁBITAT</h3>
-                    <div class="radar-scope" style="position: relative; width: 100px; height: 100px; border-radius: 50%; border: 1px solid var(--border-color); background-color: var(--bg-input); margin: 0 auto 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                        <div class="radar-sweep" style="position: absolute; width: 100%; height: 100%; background: conic-gradient(from 0deg at 50% 50%, rgba(0,242,254,0.15) 0deg, transparent 90deg); border-radius: 50%; animation: radarSweep 4s infinite linear;"></div>
-                        <div class="radar-crosshair" style="position: absolute; width: 100%; height: 1px; background-color: rgba(0,242,254,0.15);"></div>
-                        <div class="radar-crosshair" style="position: absolute; height: 100%; width: 1px; background-color: rgba(0,242,254,0.15);"></div>
-                        <div class="radar-dots" style="position: absolute; top:0; left:0; width:100%; height:100%;"></div>
-                    </div>
-                    <div class="radar-data" style="text-align: center; margin-top: auto;">
-                        <span class="radar-label" style="font-family: var(--font-cyber); font-size: 0.55rem; color: var(--text-muted); display: block; margin-bottom: 4px;">BIOMA RASTREADO:</span>
-                        <span id="radar-habitat-val" class="status-pill text-neon" style="color: var(--neon-cyan); border-color: var(--border-glow); display: inline-block; font-size: 0.75rem;">DESCONOCIDO</span>
-                    </div>
-                </div>
-
-                <!-- QR Card Panel -->
-                <div class="qr-card-half" style="flex: 1; min-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px dashed var(--border-color); padding-left: 15px;">
-                    <h3 class="panel-subtitle" style="align-self: flex-start; margin-bottom: 10px;">// REGISTRO QR</h3>
-                    <div class="qr-frame" style="background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px; display: flex; align-items: center; justify-content: center; width: 100px; height: 100px;">
-                        <img id="specimen-qr" src="" alt="Código QR" style="width: 100%; height: 100%; object-fit: contain; filter: brightness(0.95) contrast(1.15);">
-                    </div>
-                    <span class="qr-sub" style="font-size: 0.55rem; color: var(--text-muted); margin-top: 8px; letter-spacing: 0.5px; font-family: var(--font-cyber);">ID_SPECIMEN_VERIFIED</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Bottom Section: Database List -->
-        <section class="database-section">
-            <div class="database-header">
-                <div class="db-title-wrapper">
-                    <i class="fa-solid fa-database db-icon"></i>
-                    <h2>BASE DE DATOS COMPLETA</h2>
-                </div>
-                <!-- Filters dropdowns -->
-                <div class="db-filters">
-                    <select id="filter-type" class="cyber-select" aria-label="Filtrar por Tipo">
-                        <option value="all">TODOS LOS TIPOS</option>
-                        <option value="normal">Normal</option>
-                        <option value="fire">Fuego</option>
-                        <option value="water">Agua</option>
-                        <option value="electric">Eléctrico</option>
-                        <option value="grass">Planta</option>
-                        <option value="ice">Hielo</option>
-                        <option value="fighting">Lucha</option>
-                        <option value="poison">Veneno</option>
-                        <option value="ground">Tierra</option>
-                        <option value="flying">Volador</option>
-                        <option value="psychic">Psíquico</option>
-                        <option value="bug">Bicho</option>
-                        <option value="rock">Roca</option>
-                        <option value="ghost">Fantasma</option>
-                        <option value="dragon">Dragón</option>
-                        <option value="dark">Siniestro</option>
-                        <option value="steel">Acero</option>
-                        <option value="fairy">Hada</option>
-                    </select>
-                    <select id="filter-gen" class="cyber-select" aria-label="Filtrar por Generación">
-                        <option value="all">TODAS LAS GENERACIONES</option>
-                        <option value="1">Gen I (Kanto)</option>
-                        <option value="2">Gen II (Johto)</option>
-                        <option value="3">Gen III (Hoenn)</option>
-                        <option value="4">Gen IV (Sinnoh)</option>
-                        <option value="5">Gen V (Unova)</option>
-                        <option value="6">Gen VI (Kalos)</option>
-                        <option value="7">Gen VII (Alola)</option>
-                        <option value="8">Gen VIII (Galar)</option>
-                        <option value="9">Gen IX (Paldea)</option>
-                    </select>
-                </div>
-                <div class="database-nav">
-                    <button class="cyber-btn-sm" onclick="prevPokemons()" title="Anterior"><i class="fa-solid fa-arrow-left"></i></button>
-                    <button class="cyber-btn-sm" onclick="nextPokemons()" title="Siguiente"><i class="fa-solid fa-arrow-right"></i></button>
-                </div>
-            </div>
-            <div class="pokemon-list-container">
-                <ul id="pokemons" class="pokemon-list-grid"></ul>
-            </div>
-        </section>
-    </div>
-
-    <!-- HUD Hologram overlays -->
-    <div class="hud-scanlines"></div>
-
-    <!-- Cyber Modal Window -->
-    <div id="cyber-modal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="modal-header-cyber">
-                <span class="modal-title-cyber">// ERROR DE DIAGNÓSTICO</span>
-                <button class="modal-close-cyber" onclick="closeCyberModal()">&times;</button>
-            </div>
-            <div class="modal-body-cyber">
-                <p id="modal-message-cyber">Mensaje del sistema...</p>
-            </div>
-            <div class="modal-footer-cyber">
-                <button class="cyber-btn-sm" onclick="closeCyberModal()">ENTENDIDO</button>
-            </div>
+        <div class="utility-nav" role="group" aria-label="Preferencias y enlaces">
+          <button type="button" id="theme-toggle" class="icon-control" aria-label="Cambiar tema">
+            <svg id="theme-icon" class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button type="button" id="hud-toggle" class="icon-control" aria-label="Activar cuadrícula de campo" aria-pressed="false">
+            <svg id="hud-icon" class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </button>
+          <a href="https://github.com/Misael-GC" target="_blank" rel="noopener noreferrer" class="icon-control" aria-label="Perfil de GitHub">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+              <path d="M9 18c-4.51 2-5-2-7-2"></path>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/misael-g%C3%B3mez-cuautle-5976491b9/" target="_blank" rel="noopener noreferrer" class="icon-control" aria-label="Perfil de LinkedIn">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect width="4" height="12" x="2" y="9"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
         </div>
+      </div>
+    </header>
+
+    <!-- Main Specimen View -->
+    <main id="main-content" class="pokedex-hero">
+      <!-- Left Column: Search, Artwork Stage, Navigation -->
+      <section class="specimen-column" aria-label="Buscador y visor de espécimen">
+        <form id="search-form" onsubmit="searchPokemon(event)" class="search-box" role="search">
+          <div class="search-input-wrapper">
+            <label for="pokemon-search" class="sr-only">Buscar Pokémon por nombre o número</label>
+            <svg class="icon-svg search-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="pokemon-search"
+              class="field-input"
+              type="search"
+              name="search"
+              list="pokemon-datalist"
+              placeholder="Nombre o número"
+              autocomplete="off"
+              enterkeyhint="search"
+            >
+          </div>
+          <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <div id="specimen-stage" class="specimen-stage">
+          <div class="specimen-canvas">
+            <div class="specimen-meta-bar">
+              <span id="specimen-catalog-badge" class="catalog-id">#001</span>
+              <span id="sprite-counter" class="specimen-sprite-index">1 / 1</span>
+            </div>
+            <img id="poke-img" src="" width="220" height="220" alt="Ilustración oficial del Pokémon">
+          </div>
+
+          <div class="sprite-controls">
+            <div class="sprite-nav-group">
+              <button type="button" class="icon-control" onclick="prevImg()" aria-label="Vista anterior del sprite" title="Vista anterior">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+              </button>
+              <button type="button" class="icon-control" onclick="nextImg()" aria-label="Siguiente vista del sprite" title="Siguiente vista">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </button>
+              <button type="button" id="shiny-toggle" class="btn" onclick="toggleShinyView()" aria-pressed="false" aria-label="Alternar versión variocolor (Shiny)">
+                <span aria-hidden="true" id="shiny-glyph">◇</span>
+                Shiny
+              </button>
+            </div>
+
+            <button type="button" class="btn" onclick="playCry()" aria-label="Reproducir grito del Pokémon">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              Grito
+            </button>
+          </div>
+        </div>
+
+        <nav class="pokemon-navigator" aria-label="Navegar entre especies">
+          <button type="button" class="btn" onclick="prevPokemon()">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            Anterior
+            <span class="keycap keycap-hint" aria-hidden="true">←</span>
+          </button>
+          <span id="nav-position" class="navigator-index">#001 / 1025</span>
+          <button type="button" class="btn" onclick="nextPokemon()">
+            <span class="keycap keycap-hint" aria-hidden="true">→</span>
+            Siguiente
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+        </nav>
+      </section>
+
+      <!-- Right Column: Identity, Abilities, Actions & All 6 Base Stats + Compare -->
+      <section class="details-column" aria-label="Ficha y estadísticas base">
+        <article class="surface-panel">
+          <div class="info-header">
+            <div class="pokemon-title-row">
+              <h1 id="name" class="pokemon-title">Cargando…</h1>
+              <div id="physical-meta" class="pokemon-physical-meta" aria-label="Medidas físicas"></div>
+            </div>
+            <div id="pokemon-types" class="types-container" aria-label="Tipos del Pokémon"></div>
+          </div>
+          <p id="desc" class="description-text">Obteniendo entrada de la Pokédex…</p>
+
+          <div class="specimen-actions-row">
+            <button type="button" id="btn-catch-toggle" class="btn" onclick="handleToggleCaught()" aria-pressed="false">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <circle cx="12" cy="12" r="2.5"></circle>
+              </svg>
+              <span id="catch-btn-label">Marcar capturado</span>
+            </button>
+            <button type="button" id="btn-send-arena" class="btn" onclick="handleToggleArenaTeam()" aria-pressed="false">
+              <span id="arena-btn-label">Añadir a Arena 3v3</span>
+            </button>
+          </div>
+
+          <div class="abilities-section" aria-label="Habilidades">
+            <span class="abilities-label">Habilidades</span>
+            <div id="pokemon-abilities" class="abilities-list"></div>
+          </div>
+        </article>
+
+        <article class="surface-panel">
+          <div class="section-heading">
+            <h2>Estadísticas base</h2>
+            <button type="button" id="btn-compare-toggle" class="btn" onclick="toggleComparePanel()" aria-expanded="false" aria-controls="compare-panel">
+              Comparar
+            </button>
+          </div>
+
+          <div id="compare-panel" class="compare-panel" hidden>
+            <form id="compare-form" onsubmit="submitComparePokemon(event)" class="search-box">
+              <div class="search-input-wrapper">
+                <label for="compare-search" class="sr-only">Elegir segundo Pokémon para comparar estadísticas</label>
+                <svg class="icon-svg search-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input
+                  id="compare-search"
+                  class="field-input"
+                  type="search"
+                  list="pokemon-datalist"
+                  placeholder="Comparar con…"
+                  autocomplete="off"
+                >
+              </div>
+              <button type="submit" class="btn btn-primary">Ver</button>
+            </form>
+            <div id="compare-active-header" class="compare-active-header" hidden></div>
+          </div>
+
+          <div id="stats-list" class="stats-list">
+            <div class="stat-row" data-stat="hp">
+              <span class="stat-label">PS</span>
+              <span class="stat-val" id="ps-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill hp-color" id="ps"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-ps"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-ps" hidden></span>
+            </div>
+
+            <div class="stat-row" data-stat="attack">
+              <span class="stat-label">Ataque</span>
+              <span class="stat-val" id="dmg-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill attack-color" id="dmg"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-dmg"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-dmg" hidden></span>
+            </div>
+
+            <div class="stat-row" data-stat="defense">
+              <span class="stat-label">Defensa</span>
+              <span class="stat-val" id="dfs-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill defense-color" id="dfs"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-dfs"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-dfs" hidden></span>
+            </div>
+
+            <div class="stat-row" data-stat="special-attack">
+              <span class="stat-label">At. Especial</span>
+              <span class="stat-val" id="sp-atk-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill sp-atk-color" id="sp-atk"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-sp-atk"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-sp-atk" hidden></span>
+            </div>
+
+            <div class="stat-row" data-stat="special-defense">
+              <span class="stat-label">Def. Especial</span>
+              <span class="stat-val" id="sp-def-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill sp-def-color" id="sp-def"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-sp-def"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-sp-def" hidden></span>
+            </div>
+
+            <div class="stat-row" data-stat="speed">
+              <span class="stat-label">Velocidad</span>
+              <span class="stat-val" id="speed-val">–</span>
+              <div class="stat-bars-stack" aria-hidden="true">
+                <div class="progress-track">
+                  <div class="progress-fill speed-color" id="speed"></div>
+                </div>
+                <div class="progress-track progress-track--compare" data-compare-track hidden>
+                  <div class="progress-fill progress-fill--compare" id="cmp-speed"></div>
+                </div>
+              </div>
+              <span class="stat-delta" id="delta-speed" hidden></span>
+            </div>
+          </div>
+
+          <div class="stats-total-row">
+            <span class="stat-label">Total base (máx. 255 por stat)</span>
+            <span>
+              <span id="stat-total" class="stats-total-val">–</span>
+              <span id="delta-total" class="stat-delta" hidden></span>
+            </span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Mid Section: Matchups & Evolutions + Quick 1v1 Simulator -->
+    <section class="diagnostics-row" aria-label="Efectividad, evolución y combate rápido">
+      <article class="surface-panel">
+        <h2 class="section-heading">Efectividad defensiva</h2>
+        <div id="effectiveness-container" class="effectiveness-box"></div>
+
+        <hr class="panel-divider">
+
+        <h2 class="section-heading">Cadena evolutiva</h2>
+        <div id="evolutions-list" class="evolutions-grid"></div>
+      </article>
+
+      <article class="surface-panel">
+        <div class="section-heading">
+          <span>Combate rápido 1v1</span>
+          <button type="button" class="btn" onclick="startBattleSimulation(true)">Nuevo rival</button>
+        </div>
+
+        <div class="simulator-container">
+          <div class="sim-opponent-card">
+            <div class="sim-opponent-info">
+              <div class="sim-hp-header">
+                <span id="opp-name" class="sim-fighter-name">Rival</span>
+                <span id="opp-hp-text" class="sim-hp-text">100 / 100 PS</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="opp-hp-bar" class="progress-fill hp-color"></div>
+              </div>
+            </div>
+            <img id="opp-img" class="sim-opponent-img" src="" width="56" height="56" alt="Pokémon rival">
+          </div>
+
+          <div id="battle-log" class="combat-log" role="log" aria-live="polite" aria-label="Registro del combate rápido">
+            <p class="log-entry system-msg">Preparando rival de práctica…</p>
+          </div>
+
+          <div class="sim-player-bar">
+            <div class="sim-hp-header">
+              <span id="player-sim-name" class="sim-fighter-name">Tu Pokémon</span>
+              <span id="player-hp-text" class="sim-hp-text">100 / 100 PS</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="player-hp-bar" class="progress-fill hp-color"></div>
+            </div>
+          </div>
+
+          <div>
+            <p class="sim-actions-header">Elige un movimiento</p>
+            <div id="battle-moves-container" class="battle-actions-grid"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Lower Section: Responsive Moves Table + Real Habitat & QR -->
+    <section class="diagnostics-row diagnostics-row--asymmetric" aria-label="Movimientos, hábitat y ficha móvil">
+      <article class="surface-panel">
+        <h2 id="moves-heading" class="section-heading">
+          Movimientos destacados
+          <span class="section-meta">Primeros 6</span>
+        </h2>
+
+        <div tabindex="0" role="region" aria-labelledby="moves-heading" class="table-wrapper">
+          <table class="data-table">
+            <caption class="sr-only">Movimientos destacados del Pokémon seleccionado</caption>
+            <thead>
+              <tr>
+                <th scope="col">Movimiento</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="num-col">Poder</th>
+                <th scope="col" class="num-col">Precisión</th>
+                <th scope="col">Aprendizaje</th>
+              </tr>
+            </thead>
+            <tbody id="moves-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="surface-panel">
+        <h2 class="section-heading">Hábitat y ficha móvil</h2>
+        <div class="field-meta-grid">
+          <div class="habitat-block">
+            <div class="habitat-value-box">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <div>
+                <p id="radar-habitat-val" class="habitat-value">Desconocido</p>
+                <p class="habitat-caption">Hábitat registrado en PokéAPI</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-block">
+            <div class="qr-frame">
+              <img id="specimen-qr" src="" width="96" height="96" alt="Código QR hacia la ficha oficial en pokemon.com" loading="lazy">
+            </div>
+            <span class="qr-caption">Ficha en pokemon.com</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Catalog Section: Responsive Grid -->
+    <section class="surface-panel" aria-labelledby="catalog-heading">
+      <div class="database-header">
+        <div class="db-title-group">
+          <h2 id="catalog-heading" class="db-title">Catálogo completo</h2>
+          <span id="catalog-page-info" class="section-meta">Mostrando 1–24</span>
+        </div>
+
+        <div class="db-controls">
+          <div class="db-filters">
+            <label for="filter-type" class="sr-only">Filtrar por tipo</label>
+            <select id="filter-type" class="field-select">
+              <option value="all">Todos los tipos</option>
+              <option value="normal">Normal</option>
+              <option value="fire">Fuego</option>
+              <option value="water">Agua</option>
+              <option value="electric">Eléctrico</option>
+              <option value="grass">Planta</option>
+              <option value="ice">Hielo</option>
+              <option value="fighting">Lucha</option>
+              <option value="poison">Veneno</option>
+              <option value="ground">Tierra</option>
+              <option value="flying">Volador</option>
+              <option value="psychic">Psíquico</option>
+              <option value="bug">Bicho</option>
+              <option value="rock">Roca</option>
+              <option value="ghost">Fantasma</option>
+              <option value="dragon">Dragón</option>
+              <option value="dark">Siniestro</option>
+              <option value="steel">Acero</option>
+              <option value="fairy">Hada</option>
+            </select>
+
+            <label for="filter-gen" class="sr-only">Filtrar por generación</label>
+            <select id="filter-gen" class="field-select">
+              <option value="all">Todas las generaciones</option>
+              <option value="1">Gen I (Kanto)</option>
+              <option value="2">Gen II (Johto)</option>
+              <option value="3">Gen III (Hoenn)</option>
+              <option value="4">Gen IV (Sinnoh)</option>
+              <option value="5">Gen V (Unova)</option>
+              <option value="6">Gen VI (Kalos)</option>
+              <option value="7">Gen VII (Alola)</option>
+              <option value="8">Gen VIII (Galar)</option>
+              <option value="9">Gen IX (Paldea)</option>
+            </select>
+
+            <label class="checkbox-filter" for="filter-caught">
+              <input type="checkbox" id="filter-caught">
+              Solo capturados
+            </label>
+          </div>
+
+          <div class="database-nav">
+            <button type="button" id="btn-prev-page" class="icon-control" onclick="prevPokemons()" aria-label="Página anterior del catálogo" title="Página anterior">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" id="btn-next-page" class="icon-control" onclick="nextPokemons()" aria-label="Página siguiente del catálogo" title="Página siguiente">
+              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ul id="pokemons" class="pokemon-list-grid" aria-live="polite"></ul>
+    </section>
+  </div>
+
+  <!-- Native Autocomplete Datalist -->
+  <datalist id="pokemon-datalist"></datalist>
+
+  <!-- Native Modal Dialog -->
+  <dialog id="cyber-modal" class="app-dialog" closedby="any" aria-labelledby="cyber-modal-title">
+    <div class="dialog-header">
+      <h1 id="cyber-modal-title" class="dialog-title">Aviso</h1>
+      <button type="button" class="icon-control" onclick="closeCyberModal()" aria-label="Cerrar aviso">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
     </div>
+    <div class="dialog-body">
+      <p id="modal-message-cyber"></p>
+    </div>
+    <div class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" class="btn btn-primary" onclick="closeCyberModal()" autofocus>Entendido</button>
+      </form>
+    </div>
+  </dialog>
 
-    <!-- Background Decoration Grid -->
-    <div class="cyber-grid-overlay"></div>
-
-    <!-- Scripts -->
-    <script src="./src/index.js"></script>
-    <script>
-        // Observe mutation on the stats elements textContent to sync numerical value displays
-        const observeStat = (targetId, valueId) => {
-            const target = document.getElementById(targetId);
-            const valEl = document.getElementById(valueId);
-            if (target && valEl) {
-                const observer = new MutationObserver(() => {
-                    valEl.textContent = target.textContent;
-                });
-                observer.observe(target, { characterData: true, childList: true, subtree: true });
-            }
-        };
-        
-        // Setup theme toggle logic
-        const setupThemeToggle = () => {
-            const toggleBtn = document.getElementById('theme-toggle');
-            const icon = document.getElementById('theme-icon');
-            
-            // Check stored preference, default to dark
-            const storedTheme = localStorage.getItem('pokedex-theme') || 'dark';
-            if (storedTheme === 'light') {
-                document.body.classList.add('light-theme');
-                icon.className = 'fa-solid fa-moon';
-            } else {
-                icon.className = 'fa-solid fa-sun';
-            }
-            
-            toggleBtn.addEventListener('click', () => {
-                const isLight = document.body.classList.toggle('light-theme');
-                if (isLight) {
-                    localStorage.setItem('pokedex-theme', 'light');
-                    icon.className = 'fa-solid fa-moon';
-                } else {
-                    localStorage.setItem('pokedex-theme', 'dark');
-                    icon.className = 'fa-solid fa-sun';
-                }
-            });
-        };
-
-        // Setup HUD visor scanline overlay toggle
-        const setupHUDToggle = () => {
-            const toggleBtn = document.getElementById('hud-toggle');
-            const icon = document.getElementById('hud-icon');
-            
-            // Check stored preference, default to inactive (no class)
-            const storedHUD = localStorage.getItem('pokedex-hud') || 'inactive';
-            if (storedHUD === 'active') {
-                document.body.classList.add('hud-active');
-                icon.className = 'fa-solid fa-compress';
-            } else {
-                icon.className = 'fa-solid fa-expand';
-            }
-            
-            toggleBtn.addEventListener('click', () => {
-                const isActive = document.body.classList.toggle('hud-active');
-                playSound('scan');
-                if (isActive) {
-                    localStorage.setItem('pokedex-hud', 'active');
-                    icon.className = 'fa-solid fa-compress';
-                } else {
-                    localStorage.setItem('pokedex-hud', 'inactive');
-                    icon.className = 'fa-solid fa-expand';
-                }
-            });
-        };
-
-        // Setup simple DOM mutation syncs for stats labels
-        window.addEventListener('DOMContentLoaded', () => {
-            observeStat('ps', 'ps-val');
-            observeStat('dmg', 'dmg-val');
-            observeStat('dfs', 'dfs-val');
-            observeStat('sp-def', 'sp-def-val');
-            observeStat('speed', 'speed-val');
-            setupThemeToggle();
-            setupHUDToggle();
-        });
-    </script>
+  <script src="./src/ui.js"></script>
+  <script src="./src/index.js"></script>
 </body>
 </html>

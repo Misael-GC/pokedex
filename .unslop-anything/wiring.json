@@ -1,0 +1,617 @@
+{
+  "version": 1,
+  "targets": [
+    "index.html",
+    "arena.html",
+    "style.css",
+    "src"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com",
+      "line": 9,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.gstatic.com",
+      "line": 10,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;600;700&display=swap",
+      "line": 11,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./img/pokebola.png",
+      "line": 14,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./style.css",
+      "line": 15,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./arena.html",
+      "line": 32,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://github.com/Misael-GC",
+      "line": 41,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://www.linkedin.com/in/misael-g%C3%B3mez-cuautle-5976491b9/",
+      "line": 42,
+      "file": "index.html"
+    },
+    {
+      "kind": "field",
+      "value": "search",
+      "line": 54,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit searchPokemon",
+      "line": 51,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick prevImg",
+      "line": 77,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick playCry",
+      "line": 80,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick nextImg",
+      "line": 83,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick prevPokemon",
+      "line": 91,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick nextPokemon",
+      "line": 95,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick prevPokemons",
+      "line": 309,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick nextPokemons",
+      "line": 310,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCyberModal",
+      "line": 327,
+      "file": "index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCyberModal",
+      "line": 333,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-toggle",
+      "line": 35,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-icon",
+      "line": 36,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "hud-toggle",
+      "line": 38,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "hud-icon",
+      "line": 39,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "search-form",
+      "line": 51,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "poke-img",
+      "line": 72,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "name",
+      "line": 106,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "desc",
+      "line": 109,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ps-val",
+      "line": 122,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ps",
+      "line": 125,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dmg-val",
+      "line": 133,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dmg",
+      "line": 136,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dfs-val",
+      "line": 144,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dfs",
+      "line": 147,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "sp-def-val",
+      "line": 155,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "sp-def",
+      "line": 158,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "speed-val",
+      "line": 166,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "speed",
+      "line": 169,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "effectiveness-container",
+      "line": 182,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "evolutions-list",
+      "line": 185,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "opp-name",
+      "line": 194,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "opp-hp-bar",
+      "line": 195,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "opp-img",
+      "line": 197,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "battle-log",
+      "line": 199,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "player-hp-bar",
+      "line": 204,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "battle-moves-container",
+      "line": 208,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "moves-table-body",
+      "line": 230,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "radar-habitat-val",
+      "line": 250,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "specimen-qr",
+      "line": 258,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-type",
+      "line": 274,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-gen",
+      "line": 295,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "pokemons",
+      "line": 314,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cyber-modal",
+      "line": 323,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-message-cyber",
+      "line": 330,
+      "file": "index.html"
+    },
+    {
+      "kind": "file",
+      "value": "arena.html",
+      "file": "arena.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com",
+      "line": 9,
+      "file": "arena.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.gstatic.com",
+      "line": 10,
+      "file": "arena.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;600;700&display=swap",
+      "line": 11,
+      "file": "arena.html"
+    },
+    {
+      "kind": "link",
+      "value": "./img/pokebola.png",
+      "line": 14,
+      "file": "arena.html"
+    },
+    {
+      "kind": "link",
+      "value": "./style.css",
+      "line": 15,
+      "file": "arena.html"
+    },
+    {
+      "kind": "link",
+      "value": "./index.html",
+      "line": 32,
+      "file": "arena.html"
+    },
+    {
+      "kind": "field",
+      "value": "pokemon",
+      "line": 54,
+      "file": "arena.html"
+    },
+    {
+      "kind": "field",
+      "value": "pokemon",
+      "line": 70,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit addSquadMember",
+      "line": 51,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onsubmit addSquadMember",
+      "line": 67,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick autoGenerateOpponents",
+      "line": 74,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick initializeArenaFight",
+      "line": 84,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCyberModal",
+      "line": 163,
+      "file": "arena.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onclick closeCyberModal",
+      "line": 169,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-toggle",
+      "line": 35,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-icon",
+      "line": 36,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "hud-toggle",
+      "line": 38,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "hud-icon",
+      "line": 39,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "selection-phase",
+      "line": 45,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "add-member-a",
+      "line": 51,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "squad-a-list",
+      "line": 58,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "add-member-b",
+      "line": 67,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "squad-b-list",
+      "line": 76,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "start-arena-btn",
+      "line": 84,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "battle-phase",
+      "line": 89,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "reserve-a-pills",
+      "line": 95,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-a-img",
+      "line": 99,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-a-name",
+      "line": 103,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-a-hp",
+      "line": 105,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-a-hp-text",
+      "line": 107,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "reserve-b-pills",
+      "line": 116,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-b-img",
+      "line": 120,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-b-name",
+      "line": 124,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-b-hp",
+      "line": 126,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "fighter-b-hp-text",
+      "line": 128,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "action-panel-title",
+      "line": 138,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "arena-actions",
+      "line": 139,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "arena-log",
+      "line": 147,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "cyber-modal",
+      "line": 159,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "cyber-modal-title",
+      "line": 162,
+      "file": "arena.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-message-cyber",
+      "line": 166,
+      "file": "arena.html"
+    },
+    {
+      "kind": "file",
+      "value": "style.css",
+      "file": "style.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/arena.js",
+      "file": "src/arena.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/dom.js",
+      "file": "src/dom.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/domElements.js",
+      "file": "src/domElements.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/index.js",
+      "file": "src/index.js",
+      "line": 1
+    }
+  ]
+}
